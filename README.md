@@ -30,23 +30,25 @@ A full-stack coding assessment platform built with **Java, Spring Boot, MySQL, R
 - React
 - Vite
 - JavaScript
-- Axios
-- React Router
+- Browser Fetch API
 
 **Backend**
 - Java 21
-- Spring Boot
-- Spring Web
+- Spring Boot 4
+- Spring Web MVC
 - Spring Data JPA / Hibernate
 - Spring Security
 - Jakarta Validation
+- Springdoc OpenAPI
 
 **Database**
 - MySQL
+- Flyway database migrations
 
 **Development / Testing**
+- Maven Wrapper
+- JUnit 5
 - IntelliJ IDEA
-- Maven
 - Postman
 - Git / GitHub
 
@@ -79,33 +81,9 @@ Spring Boot REST API
 
 ## Local Setup
 
-### Backend
+For prerequisites, MySQL setup, backend and frontend commands, Docker-based code execution, test commands, and troubleshooting, follow the [Local Development Guide](docs/LOCAL_DEVELOPMENT.md).
 
-1. Install JDK 21 and Maven.
-2. Install and start Docker Desktop. The backend runs student code in isolated Java containers, so Docker must be available on the backend computer.
-3. Create a MySQL database.
-4. Configure the database connection in the local `application.properties` file or environment configuration.
-5. Start the Spring Boot application.
-
-If Run tests reports that the isolated code runner is unavailable, confirm Docker Desktop is running on the computer hosting the backend and retry.
-
-### Frontend
-
-1. Install Node.js and npm.
-2. Open the `vericode-frontend` directory.
-3. Install dependencies:
-
-```bash
-npm install
-```
-
-4. Start the development server:
-
-```bash
-npm run dev
-```
-
-The frontend is configured for the Vite development environment.
+At a high level, local development requires JDK 21, MySQL, Docker Engine for code execution, and Node.js/npm. The backend Maven Wrapper is included, so a separate Maven installation is optional. The backend listens on port 8080 by default and the Vite development server normally uses port 5173.
 
 ## API Areas
 
@@ -140,14 +118,6 @@ Question and test-case read results use a bounded five-minute in-memory cache. R
 ## Hosting configuration
 
 Keep database credentials in environment variables or a private deployment secret store. The backend accepts `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. Set `CORS_ALLOWED_ORIGINS` to the deployed frontend origin or comma-separated origins. Set `VITE_API_BASE_URL` to the public backend URL before building the frontend; Vite embeds this value in the production bundle. The backend uses HikariCP for connection pooling and enables gzip compression for larger responses.
-
-For a Windows local test run, open PowerShell in `vericode-backend` and run:
-
-```powershell
-.\mvnw.cmd test
-```
-
-Then, in `vericode-frontend`, install the npm packages and run `npm run build` to create the production frontend bundle.
 
 ## Project Status
 
