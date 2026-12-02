@@ -33,7 +33,7 @@ class AssessmentAttemptMigrationMySqlTest {
     private static final Instant STARTED_AT = Instant.parse("2026-12-01T10:00:00Z");
 
     @Container
-    private static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4")
+    private static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.0.36")
             .withDatabaseName("vericode_migration_test")
             .withUsername("vericode")
             .withPassword("test-password");
@@ -70,10 +70,12 @@ class AssessmentAttemptMigrationMySqlTest {
             assertFalse(columns.get("deadline_at").nullable());
             assertTrue(columns.get("submitted_at").nullable());
 
-            for (String timestampColumn : Set.of(
-                    "consent_at", "started_at", "deadline_at", "submitted_at")) {
+            Map<String, Integer> timestampPrecisions = readTimestampPrecisions(connection);
+            assertEquals(Set.of("consent_at", "started_at", "deadline_at", "submitted_at"),
+                    timestampPrecisions.keySet());
+            for (String timestampColumn : timestampPrecisions.keySet()) {
                 assertEquals(Types.TIMESTAMP, columns.get(timestampColumn).dataType());
-                assertEquals(6, columns.get(timestampColumn).decimalDigits(),
+                assertEquals(6, timestampPrecisions.get(timestampColumn),
                         timestampColumn + " must preserve microsecond precision");
             }
 
@@ -118,13 +120,33 @@ class AssessmentAttemptMigrationMySqlTest {
                 columns.put(result.getString("COLUMN_NAME"), new ColumnDefinition(
                         result.getInt("DATA_TYPE"),
                         result.getInt("NULLABLE") == DatabaseMetaData.columnNullable,
-                        "YES".equalsIgnoreCase(result.getString("IS_AUTOINCREMENT")),
-                        result.getInt("DECIMAL_DIGITS")
+                        "YES".equalsIgnoreCase(result.getString("IS_AUTOINCREMENT"))
                 ));
             }
         }
 
         return columns;
+    }
+
+    private Map<String, Integer> readTimestampPrecisions(Connection connection) throws SQLException {
+        Map<String, Integer> precisions = new HashMap<>();
+        String sql = """
+                SELECT COLUMN_NAME, DATETIME_PRECISION
+                FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'assessment_attempts'
+                  AND DATA_TYPE = 'timestamp'
+                """;
+
+        try (Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery(sql)) {
+            while (result.next()) {
+                precisions.put(result.getString("COLUMN_NAME"),
+                        result.getInt("DATETIME_PRECISION"));
+            }
+        }
+
+        return precisions;
     }
 
     private Map<String, IndexDefinition> readIndexes(Connection connection) throws SQLException {
@@ -182,8 +204,7 @@ class AssessmentAttemptMigrationMySqlTest {
     private record ColumnDefinition(
             int dataType,
             boolean nullable,
-            boolean autoIncrement,
-            int decimalDigits
+            boolean autoIncrement
     ) {
     }
 
