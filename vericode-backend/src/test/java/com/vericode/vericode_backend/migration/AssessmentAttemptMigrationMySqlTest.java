@@ -33,7 +33,7 @@ class AssessmentAttemptMigrationMySqlTest {
     private static final Instant STARTED_AT = Instant.parse("2026-12-01T10:00:00Z");
 
     @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
+    private static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4")
             .withDatabaseName("vericode_migration_test")
             .withUsername("vericode")
             .withPassword("test-password");
