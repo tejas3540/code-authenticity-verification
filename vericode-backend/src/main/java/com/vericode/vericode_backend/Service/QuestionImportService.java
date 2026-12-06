@@ -19,8 +19,24 @@ import java.util.regex.Pattern;
 public class QuestionImportService {
     private static final String LEETCODE_GRAPHQL = "https://leetcode.com/graphql/";
     private static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
-    private final ObjectMapper objectMapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final ObjectMapper objectMapper;
+    private final HttpClient httpClient;
+    private final URI leetcodeGraphql;
+
+    public QuestionImportService() {
+        this(HttpClient.newBuilder()
+                        .connectTimeout(Duration.ofSeconds(10))
+                        .followRedirects(HttpClient.Redirect.NORMAL)
+                        .build(),
+                new ObjectMapper(),
+                URI.create(LEETCODE_GRAPHQL));
+    }
+
+    QuestionImportService(HttpClient httpClient, ObjectMapper objectMapper, URI leetcodeGraphql) {
+        this.httpClient = java.util.Objects.requireNonNull(httpClient);
+        this.objectMapper = java.util.Objects.requireNonNull(objectMapper);
+        this.leetcodeGraphql = java.util.Objects.requireNonNull(leetcodeGraphql);
+    }
 
     public QuestionImportResponseDTO preview(String url) {
         URI uri = validateUrl(url);
@@ -49,7 +65,7 @@ public class QuestionImportService {
         payload.put("query", query);
         payload.set("variables", variables);
 
-        HttpRequest request = HttpRequest.newBuilder(URI.create(LEETCODE_GRAPHQL)).timeout(Duration.ofSeconds(20))
+        HttpRequest request = HttpRequest.newBuilder(leetcodeGraphql).timeout(Duration.ofSeconds(20))
                 .header("Accept", "application/json").header("Content-Type", "application/json")
                 .header("User-Agent", USER_AGENT).header("Referer", "https://leetcode.com/problems/" + slug + "/")
                 .header("Origin", "https://leetcode.com")
